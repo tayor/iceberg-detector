@@ -1,0 +1,143 @@
+# Development Configuration for Iceberg Detector
+# This configuration is optimized for development and testing
+
+# Enable debug mode and verbose logging
+log_level: DEBUG
+debug_mode: true
+performance_monitoring: true
+max_workers: 2  # Reduced for development
+memory_limit_gb: 4  # Reduced for development
+
+# Exchange configurations - all in sandbox mode
+exchanges:
+  binance:
+    name: binance
+    enabled: true
+    symbols:
+      - BTCUSDT  # Start with just Bitcoin for development
+    sandbox_mode: true
+    rate_limit: 600  # Conservative rate limit
+    depth_levels: 10  # Reduced depth for development
+    update_frequency: 0.5  # Slower updates for development
+    max_spread_pct: "10.0"  # More lenient spread threshold
+    min_liquidity: "100"  # Lower liquidity threshold
+
+# Data settings optimized for development
+data:
+  cryptofeed_enabled: false  # Disabled for offline development
+  cache_dir: "./data/dev_cache"
+  raw_data_retention_days: 7  # Shorter retention for development
+  feature_cache_retention_days: 2
+  batch_size: 1000  # Smaller batches for development
+  max_memory_gb: 2
+  use_polars: true
+  validate_timestamps: true
+  drop_duplicates: true
+  interpolate_gaps: false  # Simplified processing
+  max_gap_seconds: 60
+
+# Feature engineering - simplified for development
+features:
+  # Shorter time windows for faster testing
+  short_window: 10
+  medium_window: 60
+  long_window: 300
+
+  # Enable core features only
+  enable_flow_imbalance: true
+  enable_volume_clustering: true
+  enable_price_persistence: false  # Disabled for simplicity
+  enable_trade_size_analysis: false  # Disabled for simplicity
+
+  # Simplified volume analysis
+  volume_percentiles:
+    - 0.5
+    - 0.9
+  cluster_min_samples: 5
+
+  # Reduced depth analysis
+  depth_levels: 5
+  spread_buckets:
+    - 0.01
+    - 0.05
+
+  # Performance settings for development
+  use_numba: false  # Disabled to avoid compilation delays
+  parallel_jobs: 1  # Single-threaded for easier debugging
+  feature_selection: false
+
+# Detection settings - more permissive for testing
+detection:
+  enable_rule_based: true
+  min_iceberg_size: "1000"  # Lower threshold for development
+  size_consistency_threshold: 0.6  # More permissive
+  time_persistence_minutes: 5  # Shorter persistence for testing
+
+  # Relaxed thresholds
+  volume_spike_threshold: 1.5
+  order_arrival_rate_threshold: 1.2
+  size_distribution_threshold: 0.1
+
+  # Pattern matching - simplified
+  enable_pattern_matching: false  # Disabled for development
+  pattern_window_minutes: 10
+  pattern_confidence_threshold: 0.5
+
+  # Reduced false positive filtering for more detections
+  enable_fp_reduction: false
+  market_impact_threshold: 0.05
+  liquidity_check: false
+
+# Model settings - faster training for development
+models:
+  # Simple model for development
+  primary_model: random_forest  # Single model instead of ensemble
+  ensemble_models:
+    - random_forest
+
+  # Development training settings
+  train_test_split: 0.7
+  validation_split: 0.3
+  cross_validation_folds: 3
+
+  # Fast Random Forest for development
+  rf_n_estimators: 10  # Very small for fast training
+  rf_max_depth: 5  # Shallow trees
+  rf_min_samples_split: 20
+  rf_min_samples_leaf: 10
+
+  # Simple LSTM for development
+  lstm_hidden_size: 16  # Small network
+  lstm_num_layers: 1
+  lstm_dropout: 0.1
+  lstm_sequence_length: 20
+
+  # Fast training parameters
+  batch_size: 16  # Smaller batches
+  learning_rate: 0.01  # Faster learning
+  max_epochs: 10  # Few epochs for development
+  early_stopping_patience: 3
+
+  # Development model storage
+  model_save_dir: "./models/dev"
+  save_best_only: false  # Save all models for analysis
+  model_versioning: true
+
+# Trading - paper trading only with small sizes
+trading:
+  paper_trading: true
+  max_position_size: "100"  # Small positions for development
+  max_daily_trades: 10  # Limited trades
+
+  # Conservative risk management
+  max_drawdown_pct: 2.0
+  position_size_pct: 0.1  # Very small positions
+
+  # Development execution settings
+  order_timeout_seconds: 60
+  slippage_tolerance_pct: 0.5
+  min_profit_threshold: 0.005  # Lower profit threshold
+
+  # Relaxed signal filtering for more signals
+  confidence_threshold: 0.3  # Lower confidence threshold
+  signal_cooldown_minutes: 1  # Short cooldown for testing

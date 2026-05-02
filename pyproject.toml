@@ -1,0 +1,193 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iceberg-detector"
+version = "0.1.0"
+description = "A machine learning system for detecting hidden iceberg orders in cryptocurrency order books"
+readme = "README.md"
+authors = [
+    {name = "Iceberg Detector Team", email = "team@icebergdetector.com"}
+]
+license = "MIT"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "polars>=0.18.0",
+    "scikit-learn>=1.3.0",
+    "torch>=2.0.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "cryptofeed>=2.4.0",
+    "tardis-dev>=2.1.0",
+    "numba>=0.57.0",
+    "click>=8.1.0",
+    "rich>=13.0.0",
+    "plotly>=5.15.0",
+    "dash>=2.12.0",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.21.0",
+    "build>=1.2.0",
+    "black>=23.7.0",
+    "ruff>=0.0.280",
+    "mypy>=1.5.0",
+    "pre-commit>=3.3.0",
+    "coverage>=7.2.0",
+]
+docs = [
+    "sphinx>=7.1.0",
+    "sphinx-rtd-theme>=1.3.0",
+    "myst-parser>=2.0.0",
+]
+performance = [
+    "cython>=3.0.0",
+    "uvloop>=0.17.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/tayor/iceberg-detector"
+Documentation = "https://github.com/tayor/iceberg-detector#readme"
+Repository = "https://github.com/tayor/iceberg-detector.git"
+Issues = "https://github.com/tayor/iceberg-detector/issues"
+
+[project.scripts]
+iceberg-detector = "iceberg_detector.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+iceberg_detector = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = [
+    "--cov=iceberg_detector",
+    "--cov-report=term-missing",
+    "-m",
+    "not slow and not gpu",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests that require external resources",
+    "gpu: Tests that require GPU support",
+    "performance: Performance and benchmark tests",
+]
+minversion = "7.0"
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.coverage.run]
+source = ["src/iceberg_detector"]
+branch = true
+parallel = true
+
+[tool.coverage.paths]
+source = [
+    "src/iceberg_detector",
+    "*/site-packages/iceberg_detector",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+include = "\\.pyi?$"
+extend-exclude = """
+/(
+    # directories
+    \\.eggs
+  | \\.git
+  | \\.hg
+  | \\.mypy_cache
+  | \\.tox
+  | \\.venv
+  | build
+  | dist
+)/
+"""
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/**/*" = ["B011"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+strict_equality = true
+strict_concatenate = true
+
+[[tool.mypy.overrides]]
+module = [
+    "cryptofeed.*",
+    "tardis_dev.*",
+    "pylob.*",
+    "numba.*",
+    "plotly.*",
+    "dash.*",
+]
+ignore_missing_imports = true

@@ -1,0 +1,205 @@
+# Iceberg Detector Configuration
+# This file contains the main configuration for the iceberg detection system
+
+# System-wide settings
+log_level: INFO
+debug_mode: false
+performance_monitoring: true
+max_workers: 4
+memory_limit_gb: 16
+
+# Exchange configurations
+exchanges:
+  binance:
+    name: binance
+    enabled: true
+    symbols:
+      - BTCUSDT
+      - ETHUSDT
+      - ADAUSDT
+      - DOTUSDT
+    sandbox_mode: true  # Set to false for live trading
+    rate_limit: 1200
+    depth_levels: 20
+    update_frequency: 0.1
+    max_spread_pct: "5.0"
+    min_liquidity: "1000"
+    # api_key: null  # Set via environment variable ICEBERG_EXCHANGES_BINANCE_API_KEY
+    # api_secret: null  # Set via environment variable ICEBERG_EXCHANGES_BINANCE_API_SECRET
+
+  coinbase:
+    name: coinbase
+    enabled: false  # Disabled by default
+    symbols:
+      - BTC-USD
+      - ETH-USD
+    sandbox_mode: true
+    rate_limit: 600
+    depth_levels: 15
+    update_frequency: 0.2
+    max_spread_pct: "3.0"
+    min_liquidity: "500"
+
+# Data ingestion and processing settings
+data:
+  # tardis_api_key: null  # Set via environment variable ICEBERG_DATA_TARDIS_API_KEY
+  cryptofeed_enabled: true
+  cache_dir: "./data/cache"
+  raw_data_retention_days: 30
+  feature_cache_retention_days: 7
+  batch_size: 10000
+  max_memory_gb: 8
+  use_polars: true
+  validate_timestamps: true
+  drop_duplicates: true
+  interpolate_gaps: true
+  max_gap_seconds: 300
+
+  # Real-time data sources (Cryptofeed)
+  realtime_sources:
+    cryptofeed:
+      enabled: true
+      buffer_size: 10000
+      heartbeat_interval: 30
+      reconnect_attempts: 5
+      subscription_types:
+        - l2_book
+        - trades
+      book_depth: 100
+      snapshot_interval: 1000
+      
+      # Exchange configurations for real-time feeds
+      exchanges:
+        binance:
+          enabled: true
+          symbols:
+            - BTC-USDT
+            - ETH-USDT
+            - ADA-USDT
+        coinbase:
+          enabled: false
+          symbols:
+            - BTC-USD
+            - ETH-USD
+        kraken:
+          enabled: false
+          symbols:
+            - BTC-USD
+            - ETH-USD
+
+# Feature engineering configuration
+features:
+  # Time windows (in seconds)
+  short_window: 30
+  medium_window: 300
+  long_window: 1800
+
+  # Feature flags
+  enable_flow_imbalance: true
+  enable_volume_clustering: true
+  enable_price_persistence: true
+  enable_trade_size_analysis: true
+
+  # Volume clustering parameters
+  volume_percentiles:
+    - 0.5
+    - 0.75
+    - 0.9
+    - 0.95
+    - 0.99
+  cluster_min_samples: 10
+
+  # Order book analysis
+  depth_levels: 10
+  spread_buckets:
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.1
+    - 0.2
+
+  # Performance settings
+  use_numba: true
+  parallel_jobs: -1
+  feature_selection: true
+
+# Detection algorithm settings
+detection:
+  # Rule-based detection
+  enable_rule_based: true
+  min_iceberg_size: "10000"
+  size_consistency_threshold: 0.8
+  time_persistence_minutes: 15
+
+  # Statistical thresholds
+  volume_spike_threshold: 2.0
+  order_arrival_rate_threshold: 1.5
+  size_distribution_threshold: 0.05
+
+  # Pattern matching
+  enable_pattern_matching: true
+  pattern_window_minutes: 30
+  pattern_confidence_threshold: 0.7
+
+  # False positive reduction
+  enable_fp_reduction: true
+  market_impact_threshold: 0.01
+  liquidity_check: true
+
+# Machine learning model configuration
+models:
+  # Model selection
+  primary_model: ensemble
+  ensemble_models:
+    - random_forest
+    - lstm
+
+  # Training configuration
+  train_test_split: 0.8
+  validation_split: 0.2
+  cross_validation_folds: 5
+
+  # Random Forest parameters
+  rf_n_estimators: 100
+  rf_max_depth: 20
+  rf_min_samples_split: 10
+  rf_min_samples_leaf: 5
+
+  # LSTM parameters
+  lstm_hidden_size: 64
+  lstm_num_layers: 2
+  lstm_dropout: 0.2
+  lstm_sequence_length: 60
+
+  # Training parameters
+  batch_size: 32
+  learning_rate: 0.001
+  max_epochs: 100
+  early_stopping_patience: 10
+
+  # Model persistence
+  model_save_dir: "./models"
+  save_best_only: true
+  model_versioning: true
+
+# Trading strategy configuration
+trading:
+  # Trading mode
+  paper_trading: true  # ALWAYS start with paper trading
+  max_position_size: "1000"
+  max_daily_trades: 100
+
+  # Risk management
+  max_drawdown_pct: 5.0
+  position_size_pct: 1.0
+  # stop_loss_pct: null  # Optional stop loss
+  # take_profit_pct: null  # Optional take profit
+
+  # Execution settings
+  order_timeout_seconds: 30
+  slippage_tolerance_pct: 0.1
+  min_profit_threshold: 0.01
+
+  # Signal filtering
+  confidence_threshold: 0.7
+  signal_cooldown_minutes: 10
